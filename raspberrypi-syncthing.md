@@ -5,3 +5,5 @@
 1. sudo systemctl start sycnthing@pi
 
 Autostart: https://docs.syncthing.net/users/autostart.html#linux
+
+NFS share is enabled on router. Then syncthing on raspberrypi could store the files from phones/PCs to the usb drive.
