@@ -1,6 +1,6 @@
 # Tips of OSP Containerization
 
-## Install the undercloud according to [official doc](https://access.redhat.com/documentation/en-us/red_hat_openstack_platform/13-beta/html/director_installation_and_usage/installing-the-undercloud)
+## Install the undercloud according to [official doc](https://access.redhat.com/documentation/en-us/red_hat_openstack_platform/13/html/director_installation_and_usage/installing-the-undercloud)
 
 **NOTE: The files/folders used below are under ~/templates**
 

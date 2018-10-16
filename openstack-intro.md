@@ -34,5 +34,5 @@ Main Nova services and Neutron Agent service run on it.
 
 Here is an example of devstack, putting almost all services on one node.
 
-![](http://7xo6kd.com1.z0.glb.clouddn.com/upload-ueditor-image-20160403-1459686062619002987.jpg)
+![](images/openstack-intro-devstack_layout.jpg)
 

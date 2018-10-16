@@ -119,7 +119,13 @@ $ kolla-ansible -i ./multinode deploy
 $ kolla-ansible -v -i ./multinode  post-deploy
 
 # Sample of openstack cli
-$ docker exec kolla_toolbox openstack --os-interface internal --os-auth-url http://192.168.4.254:35357 --os-identity-api-version 3 --os-project-domain-name default --os-tenant-name admin --os-username admin --os-password sn13sMTl44LoCLrR5X7aXxKzypOBDvtEc0guxpWz --os-user-domain-name default compute service list -f json --service nova-compute
+$ docker exec kolla_toolbox openstack --os-interface internal \
+    --os-auth-url http://192.168.4.254:35357 \
+    --os-identity-api-version 3 --os-project-domain-name default \
+    --os-tenant-name admin --os-username admin \
+    --os-password sn13sMTl44LoCLrR5X7aXxKzypOBDvtEc0guxpWz \
+    --os-user-domain-name default compute service list -f json \
+    --service nova-compute
 ```
 
 # Configurations after deploy
@@ -163,7 +169,9 @@ $ docker restart nova_compute nova_libvirt
 ```bash
 # failed to start iscsid container with below error:
 # APIError: 500 Server Error: Internal Server Error (\"mkdir /sys/kernel/config: operation not permitted\")
-$ sudo systemctl status sys-kernel-config.mount ; sudo modprobe configfs && sudo systemctl start sys-kernel-config.mount && sudo systemctl status sys-kernel-config.mount
+$ sudo systemctl status sys-kernel-config.mount ; \
+    sudo modprobe configfs && sudo systemctl start sys-kernel-config.mount \
+    && sudo systemctl status sys-kernel-config.mount
 
 # failed to create OpenStack VM
 # libvirt error: Could not access KVM kernel module: Permission denied
@@ -191,14 +199,22 @@ $ pip freeze | grep -v virtualenv | sudo xargs pip uninstall -y
 
 # you may encounter issue of docker, run below command to clean.
 $ cat /proc/mounts | grep docker
-$ sudo apt-get remove -y docker docker-engine docker-ce docker.io && sudo umount /var/lib/docker/aufs && sudo rm -rf /var/lib/docker/
+$ sudo apt-get remove -y docker docker-engine docker-ce docker.io \
+    && sudo umount /var/lib/docker/aufs && sudo rm -rf /var/lib/docker/
 ```
 
 # Tips
 ```bash
 # ssh to OpenStack VM using tenant network
-(openvswitch-vswitchd)[root@ubuntu-server3 /]# ip netns exec qdhcp-fd3363af-c26e-4219-847b-968b401680e7 ssh -i key-admin.pem ubuntu@172.16.1.3
+(openvswitch-vswitchd)[root@ubuntu-server3 /]# ip netns exec \
+    qdhcp-fd3363af-c26e-4219-847b-968b401680e7 ssh -i key-admin.pem ubuntu@172.16.1.3
 
 # select specified host to the new created VM
-stack@ubuntu-server8:~/kolla-ansible$ openstack server create --image Ubuntu --flavor flavor-4-6-100 --availability-zone nova:ubuntu-server14 --nic net-id=fd3363af-c26e-4219-847b-968b401680e7 vm-1
+stack@ubuntu-server8:~/kolla-ansible$ openstack server create --image Ubuntu \
+    --flavor flavor-4-6-100 --availability-zone nova:ubuntu-server14 \
+    --nic net-id=fd3363af-c26e-4219-847b-968b401680e7 vm-1
 ```
+
+# All related ubuntu-serverX configurations
+
+These files are put under `/home/liangr/kolla-ansible` of `ubuntu-client1`.

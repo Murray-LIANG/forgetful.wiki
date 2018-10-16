@@ -92,8 +92,8 @@ like Linux bridge or Open vSwitch.
 ML2 is used to support the hybrid agent. When using ML2 core plugin,
 the node could use any agent.
 
-![](http://7xo6kd.com1.z0.glb.clouddn.com/upload-ueditor-image-20160817-1471386024579053061.jpg)
+![](images/openstack-neutron-services-plugins.jpg)
 
 
 ## Real-world deployment
-![](http://7xo6kd.com1.z0.glb.clouddn.com/upload-ueditor-image-20160818-1471504788158071965.jpg)
+![](images/openstack-neutron-realworld-deployment.jpg)
