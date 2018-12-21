@@ -17,6 +17,7 @@
     ```
 
 3. [Optional] Remove all installed binaries and source codes.
+
     `sudo rm -rf /opt/stack /usr/local/bin`
 
 ## Set Up Devstack
