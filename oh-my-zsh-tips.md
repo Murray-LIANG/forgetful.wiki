@@ -1,9 +1,23 @@
 # Oh My Zsh Tips
 
+## Installation
+
+1. `sudo apt install -y zsh`
+2. `sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"`
+3. `git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions`
+
+
 ## Customized Configuration
 
 1. In `~/.zshrc`, set `ZSH_THEME` to `robbyrussell`.
-2. Append below lines to `~/.zshrc`.
+2. Modify `plugins` to:
+    ```bash
+    plugins=(
+      git
+      zsh-autosuggestions
+    )
+    ```
+3. Append below lines to `~/.zshrc`.
     ```bash
     export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=10'
 
@@ -16,7 +30,7 @@
         --ip 0.0.0.0 --port 19032 --no-browser \
         &> /mnt/hgfs/liangr-win10/git/ipython/notebook.log &'   
     ```
-3. Update `~/.oh-my-zsh/themes/robbyrussell.zsh-theme`.
+4. Update `~/.oh-my-zsh/themes/robbyrussell.zsh-theme`.
 ```bash
 local ret_status="%(?:%{$fg_bold[green]%}➜ :%{$fg_bold[red]%}➜ )"
 PROMPT='${ret_status} %{$fg[cyan]%}%~%{$reset_color%} $(git_prompt_info)'$'\n''$ '

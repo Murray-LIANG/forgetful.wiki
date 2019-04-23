@@ -15,7 +15,7 @@
 
 # Network settings on host ubuntu-serverX
 ## Gateway ubuntu-server1
-1. Add IP 172.30.0.30: `sudo ip addr add 172.30.0.30/16 brd 172.30.255.255 dev eth`
+1. Add IP 172.30.0.1: `sudo ip addr add 172.30.0.1/16 brd 172.30.255.255 dev eth`
 1. Add MASQUERADE rules:
     ```bash
     $ sudo iptables -t nat -A POSTROUTING -s 192.168.4.0/255.255.255.0 -o eth0 -j MASQUERADE
@@ -27,7 +27,7 @@
 ## Neutron node ubuntu-server3
 1. Edit `/etc/network/interface` to remove 192.168.1.3 IP from eth0.
 
-## Ubuntu client and Windows client
+## Ubuntu client and Windows client (Re-configure manually after reboot)
 1. Add IP 172.30.0.32 for ubuntu-client1: `sudo ip addr add 172.30.0.32/16 brd 172.30.255.255 dev enp1s0f1`
 1. Add IP 172.30.0.33 for Windows client.
 
@@ -35,7 +35,7 @@
 **Use `ubuntu-server8` to deploy OpenStack**
 
 ## ubuntu-server8 configuration
-- Add `ubuntu-serverX` to `/etc/hosts`. Use 192.168.4.X.
+- Add `ubuntu-serverX` to `/etc/hosts`. Use **192.168.4.X**.
 - Gen ssh key and configure ssh via the key (passwordless)
     ```bash
     $ ssh-keygen -t rsa -b 4096 -C "ubuntu-server8"
@@ -136,16 +136,17 @@ $ docker exec kolla_toolbox openstack --os-interface internal \
 $ docker exec -u 0 openvswitch_vswitchd ovs-vsctl add-br br-eth1
 ```
 
-## Set IP to `br-ex` of ubuntu-server3
+## Set IP to `br-ex` of ubuntu-server3 (Re-configure manually after reboot)
 ```bash
 # remove 192.168.1.254 from eth0
 $ sudo ip addr del 192.168.1.254/32 dev eth0
 $ sudo ip addr add 192.168.1.254/32 dev br-ex
+$ sudo ip addr add 192.168.1.3/32 dev br-ex
 ```
 
 ## Set default gateway on Neutron node: ubuntu-server3
 ```bash
-$ sudo route add default gw 192.168.4.30 eth3
+$ sudo route add default gw 192.168.4.1 eth3
 ```
 
 ## Enable nested virtualization on compute nodes
