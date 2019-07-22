@@ -49,6 +49,73 @@ https://chrisgrundemann.com/index.php/2012/introducing-ipv6-classifying-ipv6-add
 ## Practice
 1. You could generate a ULA (like private addresses 192.168 in IPv4) on the website: https://simpledns.com/private-ipv6
 2. `fd52:04f1:7987:08a1::/64` (`fd52:04f1:7987:08a1:xxxx:xxxx:xxxx:xxxx`) is generated in step #1.
-3. Convert the MAC address to EUI-64 on the website: https://www.vultr.com/tools/mac-converter
+3. Convert the MAC address `00:1e:67:6d:ee:d0` of `ubuntu-server1 eth1`to EUI-64 on the website: https://www.vultr.com/tools/mac-converter (`ubuntu-server1` is the ubuntu gateway of OpenStack env)
 4. Copy the `Contained EUI-48 (U/L)` box output: `02:1e:67:ff:fe:6d:ee:d0`. Convert it to the interface id for IPv6 `021e:67ff:fe6d:eed0`.
 5. Combining with the prefix, we get the IPv6 address: `fd52:04f1:7987:08a1:021e:67ff:fe6d:eed0`.
+6. Configure the IPv6 address to `ubuntu-server1 eth1`: `ip -f inet6 addr add fd52:04f1:7987:08a1:021e:67ff:fe6d:eed0/64 dev eth1`.
+7. Now you have two IPv6 addresses configured, including the one configured on `eth0` by IT:
+    ```console
+    2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP qlen 1000
+    link/ether 00:1e:67:6d:ee:cf brd ff:ff:ff:ff:ff:ff
+    ......
+    inet6 2620:0:170:1d30:21e:67ff:fe6d:eecf/64 scope global dynamic
+       valid_lft 2591719sec preferred_lft 604519sec
+    inet6 fe80::21e:67ff:fe6d:eecf/64 scope link
+       valid_lft forever preferred_lft forever
+
+    4: eth1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP qlen 1000
+    link/ether 00:1e:67:6d:ee:d0 brd ff:ff:ff:ff:ff:ff
+    ......
+    inet6 fd52:4f1:7987:8a1:21e:67ff:fe6d:eed0/64 scope global
+       valid_lft forever preferred_lft forever
+    inet6 fe80::21e:67ff:fe6d:eed0/64 scope link
+       valid_lft forever preferred_lft forever
+    ``` 
+    And routes of IPv6 are configured automatically:
+    ```console
+    root@ubuntu-server1:~# ip -f inet6 route show
+    2620:0:170:1d30::/64 dev eth0  proto kernel  metric 256  expires 2591859sec
+    fd52:4f1:7987:8a1::/64 dev eth1  proto kernel  metric 256
+    fe80::/64 dev eth2  proto kernel  metric 256
+    fe80::/64 dev eth0  proto kernel  metric 256
+    fe80::/64 dev eth1  proto kernel  metric 256
+    fe80::/64 dev eth4  proto kernel  metric 256
+    default via fe80::226:98ff:fe04:b042 dev eth0  proto ra  metric 1024  expires 1659sec
+    ```
+8. To test the connectivity, switch to another server like `ubuntu-client1`, configure an IPv6 address: `sudo ip -f inet6 addr add fd52:04f1:7987:08a1:021e:67ff:fe0c:328d/64 dev enp1s0f1`
+   
+    NOTE: `enp1s0f1` is in the same network with `ubuntu-server1 eth1`, and `fd52:04f1:7987:08a1:021e:67ff:fe0c:328d` is generated the same way as above.
+9.  We can ping `ubuntu-server1` and `ob-h1132`'s IPv6 mgmt interface via IPv6.
+    ```console
+    $ ping6 fd52:04f1:7987:08a1:021e:67ff:fe6d:eed0
+    PING fd52:04f1:7987:08a1:021e:67ff:fe6d:eed0(fd52:4f1:7987:8a1:21e:67ff:fe6d:eed0) 56 data bytes
+    64 bytes from fd52:4f1:7987:8a1:21e:67ff:fe6d:eed0: icmp_seq=1 ttl=64 time=0.403 ms
+    --- fd52:04f1:7987:08a1:021e:67ff:fe6d:eed0 ping statistics ---
+    2 packets transmitted, 2 received, 0% packet loss, time 999ms
+    rtt min/avg/max/mdev = 0.203/0.303/0.403/0.100 ms
+    
+    $ ping6 2620:0:170:1d30::1
+    PING 2620:0:170:1d30::1(2620:0:170:1d30::1) 56 data bytes
+    64 bytes from 2620:0:170:1d30::1: icmp_seq=3 ttl=64 time=0.783 ms
+    --- 2620:0:170:1d30::1 ping statistics ---
+    3 packets transmitted, 3 received, 0% packet loss, time 1998ms
+    rtt min/avg/max/mdev = 0.776/0.811/0.874/0.044 ms
+
+    $ ping6 2620:0:170:1d65:260:1600:47e0:1da
+    PING 2620:0:170:1d65:260:1600:47e0:1da(2620:0:170:1d65:260:1600:47e0:1da) 56 data bytes
+    64 bytes from 2620:0:170:1d65:260:1600:47e0:1da: icmp_seq=2 ttl=63 time=0.249 ms
+    --- 2620:0:170:1d65:260:1600:47e0:1da ping statistics ---
+    2 packets transmitted, 2 received, 0% packet loss, time 999ms
+    rtt min/avg/max/mdev = 0.249/0.513/0.777/0.264 ms
+    ```
+10. To persist after reboot, modify the file `/etc/network/interfaces`
+    ```bash
+    # example of ubuntu-server1
+    auto eth1
+    iface eth1 inet6 static
+            pre-up modprobe ipv6  # just to make sure the ipv6 module is loaded
+            address fd52:04f1:7987:08a1:021e:67ff:fe6d:eed0
+            # the next line turns off ipv6 autoconfig
+            up echo 0 > /proc/sys/net/ipv6/conf/all/autoconf
+            netmask 64
+    ```
