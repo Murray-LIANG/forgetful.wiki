@@ -1,27 +1,28 @@
 # Kubernetes and CSI
 
 - [Kubernetes and CSI](#kubernetes-and-csi)
-    - [基本概念](#%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5)
-        - [Plugin](#plugin)
-        - [Plugin Deployment](#plugin-deployment)
-        - [Sidecar Containers](#sidecar-containers)
-        - [Kubernetes Core, Kubernetes External Component, 3rd-party External Component](#kubernetes-core-kubernetes-external-component-3rd-party-external-component)
-    - [Kubernetes External Component](#kubernetes-external-component)
-    - [Storage Vendor / 3rd-party External Component](#storage-vendor--3rd-party-external-component)
-        - [CSI Identity Interface](#csi-identity-interface)
-        - [CSI Controller Interface](#csi-controller-interface)
-        - [CSI Node Interface](#csi-node-interface)
-        - [Implementation Tips](#implementation-tips)
-            - [Idempotent](#idempotent)
-            - [Internal API](#internal-api)
-            - [Logging System](#logging-system)
-            - [Logging using gRPC Interceptor](#logging-using-grpc-interceptor)
-    - [Deploy CSI Plugin to Kubernetes](#deploy-csi-plugin-to-kubernetes)
-        - [`Node` Plugin as a `DaemonSet`](#node-plugin-as-a-daemonset)
-        - [`Controller` Plugin as a `StatefulSet`](#controller-plugin-as-a-statefulset)
-        - [Release Plugins in Two Separated Binaries](#release-plugins-in-two-separated-binaries)
-        - [Release Plugins in a Unified Binary](#release-plugins-in-a-unified-binary)
-        - [How Kubernetes (or Other CO) Know Which Pod is `Node` or `Controller`?](#how-kubernetes-or-other-co-know-which-pod-is-node-or-controller)
+  - [基本概念](#%e5%9f%ba%e6%9c%ac%e6%a6%82%e5%bf%b5)
+    - [Plugin](#plugin)
+    - [Plugin Deployment](#plugin-deployment)
+    - [Sidecar Containers](#sidecar-containers)
+    - [Kubernetes Core, Kubernetes External Component, 3rd-party External Component](#kubernetes-core-kubernetes-external-component-3rd-party-external-component)
+  - [Kubernetes External Component](#kubernetes-external-component)
+  - [Storage Vendor / 3rd-party External Component](#storage-vendor--3rd-party-external-component)
+    - [CSI Identity Interface](#csi-identity-interface)
+    - [CSI Controller Interface](#csi-controller-interface)
+    - [CSI Node Interface](#csi-node-interface)
+    - [Topology](#topology)
+    - [Implementation Tips](#implementation-tips)
+      - [Idempotent](#idempotent)
+      - [Internal API](#internal-api)
+      - [Logging System](#logging-system)
+      - [Logging using gRPC Interceptor](#logging-using-grpc-interceptor)
+  - [Deploy CSI Plugin to Kubernetes](#deploy-csi-plugin-to-kubernetes)
+    - [`Node` Plugin as a `DaemonSet`](#node-plugin-as-a-daemonset)
+    - [`Controller` Plugin as a `StatefulSet`](#controller-plugin-as-a-statefulset)
+    - [Release Plugins in Two Separated Binaries](#release-plugins-in-two-separated-binaries)
+    - [Release Plugins in a Unified Binary](#release-plugins-in-a-unified-binary)
+    - [How Kubernetes (or Other CO) Know Which Pod is `Node` or `Controller`?](#how-kubernetes-or-other-co-know-which-pod-is-node-or-controller)
 
 ## 基本概念
 ### Plugin
@@ -103,6 +104,9 @@ Each vendor should implement their respective APIs into gRPC service functions, 
 - NodeUnpublishVolume - the reverse of `NodeUnpublishVolume`
 - NodeGetId
 - NodeGetCapabilities
+
+### Topology
+![](./images/kubernetes-and-csi.png)
 
 ### Implementation Tips
 

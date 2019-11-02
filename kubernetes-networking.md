@@ -118,6 +118,8 @@ spec:
     nodePort: 30123     # node port
 ```
 
+![](./images/kubernetes-networking-nodeport.png)
+
 **LoadBalancer service**
 
 The `NodePort` could be a single point of failure cause your client could point to a node for a service. If this node failed, the service cannot access.
@@ -128,6 +130,8 @@ The implementation of the LoadBalancer is provided by a `cloud provider` that kn
 
 The request reaches the LoadBalancer. The LoadBalancer picks a Node at random. The Node routes the request to the service. Then `iptables` routes the packet to the pod.
 
+![](./images/kubernetes-networking-loadbalancer.png)
+
 **Ingress controller**
 
 `Ingress` controller is a layer 7 load balancer, because it is HTTP aware, knows about URLs and paths. This allows you to segment your service traffic by URL path.
@@ -135,3 +139,5 @@ The request reaches the LoadBalancer. The LoadBalancer picks a Node at random. T
 Why we need `Ingress` controllers? Because there is a load balancer for each `LoadBalancer` service, these load balancers have public IP address each. And `Ingress` only needs one public IP address to provide access for multiple services.
 
 `Ingress` controller doesn't forward the request to related service, but pick a pod endpoint based the definition of the service.
+
+![](./images/kubernetes-networking-ingress.png)

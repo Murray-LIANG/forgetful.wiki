@@ -1,5 +1,8 @@
 # OSP 14 Configure Network for Manila
 
+## OSP Network Topology
+![](./images/osp-configure-network-for-manila.png)
+
 ## Environment
 
 The undercloud is 192.168.1.202. 

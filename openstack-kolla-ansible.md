@@ -142,6 +142,7 @@ $ docker exec -u 0 openvswitch_vswitchd ovs-vsctl add-br br-eth1
 $ sudo ip addr del 192.168.1.254/32 dev eth0
 $ sudo ip addr add 192.168.1.254/32 dev br-ex
 $ sudo ip addr add 192.168.1.3/32 dev br-ex
+$ sudo ip link set br-ex up
 ```
 
 ## Set default gateway on Neutron node: ubuntu-server3
