@@ -22,7 +22,7 @@ $ sudo subscription-manager attach --auto
 ## Install the basic packages like `rpm-build`
 
 ```bash
-$ sudo yum install -y rpm-build git python-pip
+$ sudo yum install -y rpm-build git wget python-pip
 ```
 
 **NOTE: need to upgrade the `setuptools` using pip. Otherwise, you'll meet the error like `error in storops setup command: 'install_requires' must be a string or list of strings containing valid project/version requirement specifiers`**

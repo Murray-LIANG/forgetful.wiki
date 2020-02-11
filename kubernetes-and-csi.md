@@ -23,6 +23,7 @@
     - [Release Plugins in Two Separated Binaries](#release-plugins-in-two-separated-binaries)
     - [Release Plugins in a Unified Binary](#release-plugins-in-a-unified-binary)
     - [How Kubernetes (or Other CO) Know Which Pod is `Node` or `Controller`?](#how-kubernetes-or-other-co-know-which-pod-is-node-or-controller)
+  - [How CSI Drivers Register to Kubelet](#how-csi-drivers-register-to-kubelet)
 
 ## 基本概念
 ### Plugin
@@ -49,7 +50,7 @@ Sidecar containers extend and enhance the `main` container. They exist in the sa
 The vendor CSI plugin works with Kubernetes external components which is also a component split from Kubernetes core components.
 
 Some benefits of splitting vendor CSI plugins:
-- Vendor CIS plugins don't coupled and depend on Kubernetes releases.
+- Vendor CSI plugins don't coupled and depend on Kubernetes releases.
 - Kubernetes developers are no longer responsible for testing and maintaining all vendor plugins, instead of just testing and maintaining a stable plugin API.
 - Bugs in vendor plugins will not crash critical Kubernetes components, instead of the plugin itself.
 - Privileges of vendor plugins are controlled.
@@ -197,3 +198,17 @@ Deploy `Node` plugin with the `driver-registrar`. `driver-registrar` only regist
 Deploy `Controller` plugin with the `external-provisioner` and `external-attacher`. 
 
 [DigitalOcean example](https://github.com/digitalocean/csi-digitalocean/blob/master/deploy/kubernetes/releases/csi-digitalocean-v0.1.1.yaml).
+
+## How CSI Drivers Register to Kubelet
+
+1. kubelet has a `pluginwatcher` which keeps scanning the folder: `/var/lib/kubelet/plugins_registry/` to find new registered plugins.
+
+    https://github.com/kubernetes/kubernetes/blob/master/pkg/kubelet/pluginmanager/pluginwatcher/plugin_watcher.go#L71
+
+2. Unity CSI plugin registers itself to kubelet by creating a sock file `/registration/unity-csi.dell.com-reg.sock` while `/registration/` is mounted from host volume: `/var/lib/kubelet/plugins_registry/`. This part is done by `node-driver-registrar` running in a sidecar container.
+
+3. kubelet's `pluginwatcher` will call `GetInfo` via socket `/var/lib/kubelet/plugins_registry/unity-csi.dell.com-reg.sock`.
+
+4. kubelet directly issues  CSI calls (like `NodeStageVolume`, `NodePublishVolume`, etc.) to Unity CSI drivers via socket `/var/lib/kubelet/plugins/unity-csi.dell.com/csi.sock` (this host volume is mounted to container as `/csi/csi.sock`) to mount and unmount volumes.
+
+5. Other Kubernetes API (like volume create, volume attach, volume snapshot, etc.) will be sent to Kubernetes master. Unity CSI plugin watches these API requests via `external-provisioner` and `external-attacher` sidecar containers. These sidecar containers will send requests to Unity CSI plugin via a socket (it is a Empty volume inside the pod).
